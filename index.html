@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Task Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app">
+
+        <!-- ===== HEADER ===== -->
+        <header>
+            <div class="header-top">
+                <h1>Task Tracker</h1>
+                <button id="themeToggle" class="theme-btn">🌙</button>
+            </div>
+            <div class="header-date" id="headerDate">Today, 4th Dec</div>
+        </header>
+
+        <!-- ===== PAGE 1: DASHBOARD ===== -->
+        <div id="pageDashboard" class="page active">
+
+            <section class="week-calendar" id="weekCalendar">
+                <div class="week-nav">
+                    <button id="prevWeekBtn" class="nav-btn">‹</button>
+                    <span class="week-label" id="weekLabel">Dec 1 - Dec 7</span>
+                    <button id="nextWeekBtn" class="nav-btn">›</button>
+                </div>
+                <div class="week-days" id="weekDays"></div>
+            </section>
+
+            <section class="filter-section">
+                <div class="filter-wrapper">
+                    <button class="filter-btn active" data-filter="all">All (<span id="allCount">0</span>)</button>
+                    <button class="filter-btn" data-filter="due">Due (<span id="dueCount">0</span>)</button>
+                    <button class="filter-btn" data-filter="completed">Completed (<span id="completedCount">0</span>)</button>
+                </div>
+            </section>
+
+            <section class="score-section">
+                <div class="score-wrapper">
+                    <span class="score-label">Habit Score</span>
+                    <span class="score-value" id="habitScore">0.0%</span>
+                </div>
+                <div class="score-bar">
+                    <div class="score-progress" id="scoreProgress" style="width:0%;"></div>
+                </div>
+            </section>
+
+            <section class="habits-section">
+                <div class="habits-header">
+                    <h3>Habits</h3>
+                    <span style="font-size:0.8rem;color:var(--text-secondary);" id="habitCountLabel">0 habits</span>
+                </div>
+                <div id="habitContainer"></div>
+            </section>
+
+        </div>
+
+        <!-- ===== PAGE 2: TASKS ===== -->
+        <div id="pageTasks" class="page">
+            <div class="tasks-header">
+                <h2>📋 All Tasks</h2>
+                <span id="taskCount">0 tasks</span>
+            </div>
+            <div id="taskContainer"></div>
+        </div>
+
+        <!-- ===== MODAL: ADD/EDIT HABIT ===== -->
+        <div id="habitModal" class="modal hidden">
+            <div class="modal-content edit-modal-content">
+                <div class="edit-modal-header">
+                    <h3 id="modalTitle">Add New Habit</h3>
+                    <button id="modalCloseBtn" class="close-btn">✕</button>
+                </div>
+                <input type="text" id="habitNameInput" placeholder="Habit name..." class="edit-habit-name" />
+                <input type="text" id="habitDescription" placeholder="Enter Description (optional)" class="edit-description" />
+                <div class="edit-row">
+                    <div class="edit-group">
+                        <label>Color</label>
+                        <div class="color-picker" id="colorPicker">
+                            <button class="color-option active" data-color="#007aff" style="background:#007aff;"></button>
+                            <button class="color-option" data-color="#34c759" style="background:#34c759;"></button>
+                            <button class="color-option" data-color="#ff9500" style="background:#ff9500;"></button>
+                            <button class="color-option" data-color="#ff3b30" style="background:#ff3b30;"></button>
+                            <button class="color-option" data-color="#af52de" style="background:#af52de;"></button>
+                            <button class="color-option" data-color="#ff2d92" style="background:#ff2d92;"></button>
+                            <button class="color-option" data-color="#5ac8fa" style="background:#5ac8fa;"></button>
+                            <button class="color-option" data-color="#ffcc00" style="background:#ffcc00;"></button>
+                        </div>
+                    </div>
+                    <div class="edit-group">
+                        <label>Icon</label>
+                        <div class="icon-picker" id="iconPicker">
+                            <button class="icon-option active" data-icon="💪">💪</button>
+                            <button class="icon-option" data-icon="✅">✅</button>
+                            <button class="icon-option" data-icon="📚">📚</button>
+                            <button class="icon-option" data-icon="🧘">🧘</button>
+                            <button class="icon-option" data-icon="🏃">🏃</button>
+                            <button class="icon-option" data-icon="🎯">🎯</button>
+                            <button class="icon-option" data-icon="💧">💧</button>
+                            <button class="icon-option" data-icon="🌅">🌅</button>
+                            <button class="icon-option" data-icon="🎨">🎨</button>
+                            <button class="icon-option" data-icon="📝">📝</button>
+                            <button class="icon-option" data-icon="☀️">☀️</button>
+                            <button class="icon-option" data-icon="🎵">🎵</button>
+                            <button class="icon-option" data-icon="✍️">✍️</button>
+                            <button class="icon-option" data-icon="🧠">🧠</button>
+                            <button class="icon-option" data-icon="🎸">🎸</button>
+                            <button class="icon-option" data-icon="💊">💊</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="edit-group">
+                    <label>Select Category</label>
+                    <select id="habitCategory">
+                        <option value="Health">Health</option>
+                        <option value="Fitness">Fitness</option>
+                        <option value="Learning">Learning</option>
+                        <option value="Work">Work</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="edit-group">
+                    <label>Frequency</label>
+                    <div class="frequency-options">
+                        <label class="freq-option"><input type="radio" name="freq" value="everyday" checked /> Everyday</label>
+                        <label class="freq-option"><input type="radio" name="freq" value="specific_days" /> Specific Days of Week</label>
+                        <label class="freq-option"><input type="radio" name="freq" value="monthly" /> Specific Days of Month</label>
+                        <label class="freq-option"><input type="radio" name="freq" value="period" /> Some Days Per Period</label>
+                    </div>
+                </div>
+                <div id="specificDaysContainer" class="specific-days hidden">
+                    <div class="day-checkboxes">
+                        <label><input type="checkbox" value="1" /> Mon</label>
+                        <label><input type="checkbox" value="2" /> Tue</label>
+                        <label><input type="checkbox" value="3" /> Wed</label>
+                        <label><input type="checkbox" value="4" /> Thu</label>
+                        <label><input type="checkbox" value="5" /> Fri</label>
+                        <label><input type="checkbox" value="6" /> Sat</label>
+                        <label><input type="checkbox" value="0" /> Sun</label>
+                    </div>
+                </div>
+                <div id="monthlyDaysContainer" class="monthly-days hidden">
+                    <input type="text" id="monthlyDaysInput" placeholder="Enter day numbers (e.g. 1,15)" />
+                </div>
+                <div id="periodContainer" class="period-days hidden">
+                    <input type="number" id="periodDaysInput" placeholder="Days per period" />
+                    <input type="number" id="periodLengthInput" placeholder="Period length (days)" />
+                </div>
+                <div class="edit-group">
+                    <label>Checklist</label>
+                    <div class="checklist-container">
+                        <div class="checklist-item">
+                            <input type="text" id="checklistInput" placeholder="Add subtask..." class="checklist-input" />
+                            <button id="checklistAddBtn" class="checklist-add-btn">+</button>
+                        </div>
+                        <div id="checklistItems"></div>
+                    </div>
+                </div>
+                <div class="edit-group">
+                    <label>Set Reminder</label>
+                    <div class="reminder-container">
+                        <input type="time" id="reminderTimeInput" value="09:00" />
+                        <label class="reminder-toggle">
+                            <input type="checkbox" id="reminderToggleInput" /> Enable Reminder
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="modalCancelBtn" class="cancel-btn">Cancel</button>
+                    <button id="modalSaveBtn" class="save-btn">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODAL: CALENDAR DATE ===== -->
+        <div id="calendarModal" class="modal hidden">
+            <div class="modal-content">
+                <h3 id="calendarModalTitle">📅 Select Date</h3>
+                <p style="color:var(--text-secondary);margin-bottom:12px;">Click on a date to toggle complete/uncomplete:</p>
+                <div id="calendarHabitList"></div>
+                <div class="modal-actions">
+                    <button id="calendarCloseBtn" class="cancel-btn">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BOTTOM NAVIGATION ===== -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="nav-item add-btn" data-page="add" id="navAddBtn">
+                <span class="nav-icon">➕</span>
+                <span class="nav-label">Add</span>
+            </button>
+            <button class="nav-item" data-page="tasks">
+                <span class="nav-icon">📋</span>
+                <span class="nav-label">Tasks</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        // ============================================================
+        // DATA
+        // ============================================================
+        let habits = JSON.parse(localStorage.getItem('webtick_habits')) || [];
+        let currentFilter = 'all';
+        let currentWeekOffset = 0;
+        let editingId = null;
+        let selectedColor = '#007aff';
+        let selectedIcon = '💪';
+        let checklistData = [];
+        let calendarSelectedDate = null;
+        let currentPage = 'dashboard';
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const headerDate = $('headerDate');
+        const weekDaysEl = $('weekDays');
+        const weekLabelEl = $('weekLabel');
+        const prevWeekBtn = $('prevWeekBtn');
+        const nextWeekBtn = $('nextWeekBtn');
+        const weekCalendar = $('weekCalendar');
+        const habitContainer = $('habitContainer');
+        const habitCountLabel = $('habitCountLabel');
+        const allCountEl = $('allCount');
+        const dueCountEl = $('dueCount');
+        const completedCountEl = $('completedCount');
+        const habitScoreEl = $('habitScore');
+        const scoreProgress = $('scoreProgress');
+        const themeToggle = $('themeToggle');
+        const taskContainer = $('taskContainer');
+        const taskCount = $('taskCount');
+
+        const pageDashboard = $('pageDashboard');
+        const pageTasks = $('pageTasks');
+        const navItems = document.querySelectorAll('.nav-item');
+        const navAddBtn = $('navAddBtn');
+
+        const habitModal = $('habitModal');
+        const modalTitle = $('modalTitle');
+        const habitNameInput = $('habitNameInput');
+        const habitDescription = $('habitDescription');
+        const habitCategory = $('habitCategory');
+        const modalSaveBtn = $('modalSaveBtn');
+        const modalCancelBtn = $('modalCancelBtn');
+        const modalCloseBtn = $('modalCloseBtn');
+        const colorOptions = document.querySelectorAll('.color-option');
+        const iconOptions = document.querySelectorAll('.icon-option');
+        const freqRadios = document.querySelectorAll('input[name="freq"]');
+        const specificDaysContainer = $('specificDaysContainer');
+        const monthlyDaysContainer = $('monthlyDaysContainer');
+        const periodContainer = $('periodContainer');
+        const checklistItems = $('checklistItems');
+        const checklistInput = $('checklistInput');
+        const checklistAddBtn = $('checklistAddBtn');
+        const reminderTimeInput = $('reminderTimeInput');
+        const reminderToggleInput = $('reminderToggleInput');
+        const monthlyDaysInput = $('monthlyDaysInput');
+        const periodDaysInput = $('periodDaysInput');
+        const periodLengthInput = $('periodLengthInput');
+
+        const calendarModal = $('calendarModal');
+        const calendarModalTitle = $('calendarModalTitle');
+        const calendarHabitList = $('calendarHabitList');
+        const calendarCloseBtn = $('calendarCloseBtn');
+
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const toast = $('toast');
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            themeToggle.textContent = isDark ? '🌙' : '☀️';
+            localStorage.setItem('webtick_theme', isDark ? 'light' : 'dark');
+        }
+        if (localStorage.getItem('webtick_theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeToggle.textContent = '☀️';
+        }
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function getDateKey(date) {
+            const d = new Date(date);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function getWeekDates(offset) {
+            const today = new Date();
+            const day = today.getDay();
+            const start = new Date(today);
+            start.setDate(today.getDate() - day + (offset * 7));
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                dates.push(d);
+            }
+            return dates;
+        }
+
+        function isToday(date) {
+            const today = new Date();
+            return date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
+        }
+
+        function isPast(date) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            return d < today;
+        }
+
+        function isFuture(date) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            return d > today;
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        function saveData() {
+            localStorage.setItem('webtick_habits', JSON.stringify(habits));
+        }
+
+        function getWeekLabel(dates) {
+            const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            if (dates[0].getMonth() === dates[6].getMonth()) {
+                return m[dates[0].getMonth()] + ' ' + dates[0].getDate() + ' - ' + dates[6].getDate();
+            }
+            return m[dates[0].getMonth()] + ' ' + dates[0].getDate() + ' - ' + m[dates[6].getMonth()] + ' ' + dates[6].getDate();
+        }
+
+        function formatDateDisplay() {
+            const now = new Date();
+            const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const d = now.getDate();
+            const s = ['th', 'st', 'nd', 'rd'][(d % 10 > 3 || Math.floor(d % 100 / 10) === 1) ? 0 : d % 10];
+            return 'Today, ' + d + s + ' ' + m[now.getMonth()];
+        }
+
+        function calculateStreak(doneDates) {
+            if (!doneDates || doneDates.length === 0) return 0;
+            const sorted = [...doneDates].sort();
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayKey = getDateKey(today);
+            if (!sorted.includes(todayKey)) {
+                const y = new Date(today);
+                y.setDate(y.getDate() - 1);
+                if (!sorted.includes(getDateKey(y))) return 0;
+            }
+            let streak = 0;
+            let current = new Date(today);
+            if (!sorted.includes(todayKey)) current.setDate(current.getDate() - 1);
+            while (true) {
+                const key = getDateKey(current);
+                if (sorted.includes(key)) {
+                    streak++;
+                    current.setDate(current.getDate() - 1);
+                } else break;
+            }
+            return streak;
+        }
+
+        function getBestStreak(doneDates) {
+            if (!doneDates || doneDates.length === 0) return 0;
+            const sorted = [...doneDates].sort();
+            let best = 0, current = 0;
+            let prev = null;
+            for (let i = 0; i < sorted.length; i++) {
+                const curr = new Date(sorted[i] + 'T00:00:00');
+                if (prev) {
+                    const diff = (curr - prev) / (1000 * 60 * 60 * 24);
+                    if (diff === 1) current++;
+                    else current = 1;
+                } else {
+                    current = 1;
+                }
+                if (current > best) best = current;
+                prev = curr;
+            }
+            return best;
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.add('hidden'), 2000);
+        }
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        function switchPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            navItems.forEach(n => n.classList.remove('active'));
+
+            if (page === 'dashboard') {
+                pageDashboard.classList.add('active');
+                document.querySelector('.nav-item[data-page="dashboard"]').classList.add('active');
+            } else if (page === 'tasks') {
+                pageTasks.classList.add('active');
+                document.querySelector('.nav-item[data-page="tasks"]').classList.add('active');
+                renderTasks();
+            } else if (page === 'add') {
+                openAddModal();
+                pageDashboard.classList.add('active');
+                document.querySelector('.nav-item[data-page="dashboard"]').classList.add('active');
+            }
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function () {
+                const page = this.dataset.page;
+                if (page === 'add') {
+                    openAddModal();
+                    return;
+                }
+                switchPage(page);
+            });
+        });
+
+        navAddBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            openAddModal();
+        });
+
+        // ============================================================
+        // RENDER WEEK
+        // ============================================================
+        function renderWeek() {
+            const dates = getWeekDates(currentWeekOffset);
+            const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const doneCounts = {};
+            habits.forEach(h => {
+                if (h.doneDates) {
+                    h.doneDates.forEach(dk => {
+                        if (!doneCounts[dk]) doneCounts[dk] = 0;
+                        doneCounts[dk]++;
+                    });
+                }
+            });
+
+            weekDaysEl.innerHTML = dates.map((date, i) => {
+                const dk = getDateKey(date);
+                const isTodayDate = isToday(date);
+                const isFutureDate = isFuture(date);
+                const total = habits.length;
+                const done = doneCounts[dk] || 0;
+                const allDone = total > 0 && done >= total;
+                const partial = total > 0 && done > 0 && done < total;
+
+                let cls = 'day-circle';
+                if (isTodayDate) cls += ' today';
+                else if (isFutureDate) cls += ' future';
+                else if (allDone) cls += ' completed';
+                else if (partial) cls += ' partial';
+                else if (isPast(date) && done === 0) cls += ' empty';
+
+                return `
+                    <div class="week-day-item" data-date="${dk}">
+                        <span class="day-label">${dayLabels[i].substring(0, 2)}</span>
+                        <div class="${cls}">${date.getDate()}</div>
+                    </div>
+                `;
+            }).join('');
+
+            weekLabelEl.textContent = getWeekLabel(dates);
+            headerDate.textContent = formatDateDisplay();
+
+            document.querySelectorAll('.week-day-item').forEach(el => {
+                el.addEventListener('click', function () {
+                    openCalendarModal(this.dataset.date);
+                });
+            });
+        }
+
+        // ============================================================
+        // WEEK NAVIGATION
+        // ============================================================
+        function navigateWeek(dir) {
+            currentWeekOffset += dir;
+            renderWeek();
+            renderHabits();
+            updateStats();
+        }
+        prevWeekBtn.addEventListener('click', () => navigateWeek(-1));
+        nextWeekBtn.addEventListener('click', () => navigateWeek(1));
+
+        let touchStart = 0;
+        weekCalendar.addEventListener('touchstart', e => {
+            touchStart = e.changedTouches[0].screenX;
+        }, { passive: true });
+        weekCalendar.addEventListener('touchend', e => {
+            const diff = touchStart - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 40) navigateWeek(diff > 0 ? 1 : -1);
+        }, { passive: true });
+
+        // ============================================================
+        // STATS
+        // ============================================================
+        function updateStats() {
+            const todayKey = getDateKey(new Date());
+            let total = habits.length;
+            let due = 0, completed = 0;
+            habits.forEach(h => {
+                if (h.doneDates && h.doneDates.includes(todayKey)) completed++;
+                else due++;
+            });
+            allCountEl.textContent = total;
+            dueCountEl.textContent = due;
+            completedCountEl.textContent = completed;
+            habitCountLabel.textContent = total + ' habits';
+
+            const score = total > 0 ? (completed / total) * 100 : 0;
+            habitScoreEl.textContent = score.toFixed(1) + '%';
+            scoreProgress.style.width = score + '%';
+        }
+
+        // ============================================================
+        // CALENDAR MODAL
+        // ============================================================
+        function openCalendarModal(dateKey) {
+            calendarSelectedDate = dateKey;
+            const dateObj = new Date(dateKey + 'T00:00:00');
+            const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            calendarModalTitle.textContent = '📅 ' + m[dateObj.getMonth()] + ' ' + dateObj.getDate() + ', ' + dateObj.getFullYear();
+
+            if (habits.length === 0) {
+                calendarHabitList.innerHTML = '<p style="color:var(--text-secondary);">No habits yet. Add one!</p>';
+            } else {
+                calendarHabitList.innerHTML = habits.map(h => {
+                    const isDone = h.doneDates && h.doneDates.includes(dateKey);
+                    return `
+                        <div class="habit-card" style="border-left-color: ${h.color || '#007aff'};">
+                            <div class="habit-left">
+                                <span class="habit-emoji">${h.icon || '✅'}</span>
+                                <span class="habit-name ${isDone ? 'done' : ''}">${h.name}</span>
+                            </div>
+                            <div class="habit-right">
+                                <button class="calendar-toggle-btn" data-id="${h.id}" style="background:none;border:none;font-size:1.2rem;cursor:pointer;padding:4px 12px;border-radius:6px;${isDone ? 'color:var(--success);' : 'color:var(--text-secondary);'}">
+                                    ${isDone ? '✅ Done' : '⬜ Mark Done'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.querySelectorAll('.calendar-toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        toggleHabitOnDate(this.dataset.id, dateKey);
+                    });
+                });
+            }
+            calendarModal.classList.remove('hidden');
+        }
+
+        function toggleHabitOnDate(id, dateKey) {
+            const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+            if (!habit.doneDates) habit.doneDates = [];
+
+            const index = habit.doneDates.indexOf(dateKey);
+            if (index > -1) {
+                habit.doneDates.splice(index, 1);
+                showToast('❌ Uncompleted');
+            } else {
+                habit.doneDates.push(dateKey);
+                showToast('✅ Completed');
+            }
+            habit.streak = calculateStreak(habit.doneDates);
+            saveData();
+            renderAll();
+            openCalendarModal(dateKey);
+        }
+
+        calendarCloseBtn.addEventListener('click', () => calendarModal.classList.add('hidden'));
+        calendarModal.addEventListener('click', function (e) {
+            if (e.target === this) calendarModal.classList.add('hidden');
+        });
+
+        // ============================================================
+        // DELETE HABIT
+        // ============================================================
+        function deleteHabit(id) {
+            if (!id) return;
+            const habitToDelete = habits.find(h => h.id === id);
+            if (!habitToDelete) return;
+            if (!confirm('Delete "' + habitToDelete.name + '"?')) return;
+            habits = habits.filter(h => h.id !== id);
+            saveData();
+            renderAll();
+            showToast('🗑️ Deleted: ' + habitToDelete.name);
+        }
+
+        // ============================================================
+        // RENDER HABITS (Dashboard) - CLEAN 3-DOTS VERSION
+        // ============================================================
+        function renderHabits() {
+            const todayKey = getDateKey(new Date());
+            let filtered = [...habits];
+
+            if (currentFilter === 'due') {
+                filtered = filtered.filter(h => !h.doneDates || !h.doneDates.includes(todayKey));
+            } else if (currentFilter === 'completed') {
+                filtered = filtered.filter(h => h.doneDates && h.doneDates.includes(todayKey));
+            }
+
+            if (filtered.length === 0) {
+                habitContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🌱</div>
+                        <p>${currentFilter === 'all' ? 'No habits yet. Add one!' : currentFilter === 'due' ? 'All done! 🎉' : 'No completed habits'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            habitContainer.innerHTML = filtered.map(h => {
+                const isDone = h.doneDates && h.doneDates.includes(todayKey);
+                const color = h.color || '#007aff';
+                return `
+                    <div class="habit-card" style="border-left-color: ${color};" data-id="${h.id}">
+                        <div class="habit-left">
+                            <span class="habit-emoji">${h.icon || '✅'}</span>
+                            <span class="habit-name ${isDone ? 'done' : ''}">${h.name}</span>
+                        </div>
+                        <div class="habit-right">
+                            <span class="habit-streak">🔥 ${h.streak || 0}</span>
+                            <button class="done-btn ${isDone ? 'done' : ''}" data-id="${h.id}">
+                                ${isDone ? '✅' : '⬜'}
+                            </button>
+                            <button class="more-btn" data-id="${h.id}">⋮</button>
+                            <div class="habit-menu" id="menu-${h.id}">
+                                <button class="menu-edit" data-id="${h.id}">✏️ Edit</button>
+                                <button class="menu-delete" data-id="${h.id}">🗑️ Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Done / Toggle
+            document.querySelectorAll('.done-btn').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const id = this.dataset.id;
+                    const habit = habits.find(h => h.id === id);
+                    if (!habit) return;
+                    const tk = getDateKey(new Date());
+                    if (!habit.doneDates) habit.doneDates = [];
+
+                    const index = habit.doneDates.indexOf(tk);
+                    if (index > -1) {
+                        habit.doneDates.splice(index, 1);
+                        showToast('❌ Uncompleted');
+                    } else {
+                        habit.doneDates.push(tk);
+                        showToast('✅ Completed!');
+                    }
+                    habit.streak = calculateStreak(habit.doneDates);
+                    saveData();
+                    renderAll();
+                });
+            });
+
+            // 3-dots menu toggle
+            // Fix: bring the current habit card above the other cards
+            // while its dropdown is open, so the popup never goes behind
+            // the next habit card.
+            document.querySelectorAll('.more-btn').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+
+                    const id = this.dataset.id;
+                    const menu = document.getElementById('menu-' + id);
+                    const card = this.closest('.habit-card');
+
+                    // Close every other menu and reset its card z-index.
+                    document.querySelectorAll('.habit-menu').forEach(m => {
+                        if (m !== menu) {
+                            m.classList.remove('show');
+                            m.closest('.habit-card')?.classList.remove('menu-open');
+                        }
+                    });
+
+                    // Toggle the current menu and its parent card.
+                    const isOpening = !menu.classList.contains('show');
+                    menu.classList.toggle('show', isOpening);
+                    card?.classList.toggle('menu-open', isOpening);
+                });
+            });
+
+            // Edit from menu
+            document.querySelectorAll('.menu-edit').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openEditModal(this.dataset.id);
+                    document.querySelectorAll('.habit-menu').forEach(m => {
+                        m.classList.remove('show');
+                        m.closest('.habit-card')?.classList.remove('menu-open');
+                    });
+                });
+            });
+
+            // Delete from menu
+            document.querySelectorAll('.menu-delete').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    deleteHabit(this.dataset.id);
+                    document.querySelectorAll('.habit-menu').forEach(m => {
+                        m.classList.remove('show');
+                        m.closest('.habit-card')?.classList.remove('menu-open');
+                    });
+                });
+            });
+
+            // Click outside → close menus and reset card stacking
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.habit-menu').forEach(m => {
+                    m.classList.remove('show');
+                    m.closest('.habit-card')?.classList.remove('menu-open');
+                });
+            });
+
+            updateStats();
+        }
+
+        // ============================================================
+        // RENDER TASKS
+        // ============================================================
+        function renderTasks() {
+            if (habits.length === 0) {
+                taskContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>No tasks yet. Add your first habit!</p>
+                    </div>
+                `;
+                taskCount.textContent = '0 tasks';
+                return;
+            }
+
+            const sorted = [...habits].sort((a, b) => (b.streak || 0) - (a.streak || 0));
+
+            taskContainer.innerHTML = sorted.map(h => {
+                const todayKey = getDateKey(new Date());
+                const isDone = h.doneDates && h.doneDates.includes(todayKey);
+                const bestStreak = getBestStreak(h.doneDates || []);
+                const startDate = h.createdAt ? new Date(h.createdAt) : new Date();
+                const startDateStr = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                return `
+                    <div class="task-card" style="border-left-color: ${h.color || '#007aff'};">
+                        <div class="task-top">
+                            <div class="task-name">
+                                <span>${h.icon || '✅'}</span>
+                                <span>${h.name}</span>
+                            </div>
+                            <span class="task-status ${isDone ? 'completed' : 'active'}">
+                                ${isDone ? '✅ Done Today' : '⏳ Pending'}
+                            </span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail">
+                                <div class="label">Started</div>
+                                <div class="value">${startDateStr}</div>
+                            </div>
+                            <div class="task-detail">
+                                <div class="label">Current Streak</div>
+                                <div class="value streak">🔥 ${h.streak || 0} days</div>
+                            </div>
+                            <div class="task-detail">
+                                <div class="label">Best Streak</div>
+                                <div class="value best">🏆 ${bestStreak} days</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            taskCount.textContent = habits.length + ' tasks';
+        }
+
+        // ============================================================
+        // MODAL - ADD/EDIT
+        // ============================================================
+        function resetModal() {
+            habitNameInput.value = '';
+            habitDescription.value = '';
+            habitCategory.value = 'Health';
+            selectedColor = '#007aff';
+            selectedIcon = '💪';
+            checklistData = [];
+            renderChecklist();
+            reminderToggleInput.checked = false;
+            reminderTimeInput.value = '09:00';
+            monthlyDaysInput.value = '';
+            periodDaysInput.value = '';
+            periodLengthInput.value = '';
+            document.querySelectorAll('.day-checkboxes input').forEach(cb => cb.checked = false);
+
+            colorOptions.forEach(b => b.classList.toggle('active', b.dataset.color === '#007aff'));
+            iconOptions.forEach(b => b.classList.toggle('active', b.dataset.icon === '💪'));
+
+            freqRadios.forEach(r => r.checked = r.value === 'everyday');
+            toggleFrequency('everyday');
+            editingId = null;
+            modalTitle.textContent = 'Add New Habit';
+        }
+
+        function openAddModal() {
+            resetModal();
+            habitModal.classList.remove('hidden');
+            habitNameInput.focus();
+        }
+
+        function openEditModal(id) {
+            const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+            resetModal();
+            editingId = id;
+            modalTitle.textContent = 'Edit Habit';
+
+            habitNameInput.value = habit.name;
+            habitDescription.value = habit.description || '';
+            habitCategory.value = habit.category || 'Health';
+            selectedColor = habit.color || '#007aff';
+            selectedIcon = habit.icon || '💪';
+
+            colorOptions.forEach(b => b.classList.toggle('active', b.dataset.color === selectedColor));
+            iconOptions.forEach(b => b.classList.toggle('active', b.dataset.icon === selectedIcon));
+
+            const freq = habit.frequency || 'everyday';
+            freqRadios.forEach(r => r.checked = r.value === freq);
+            toggleFrequency(freq);
+
+            const dayCheckboxes = document.querySelectorAll('.day-checkboxes input');
+            if (habit.specificDays) {
+                dayCheckboxes.forEach(cb => cb.checked = habit.specificDays.includes(cb.value));
+            }
+            monthlyDaysInput.value = habit.monthlyDays ? habit.monthlyDays.join(',') : '';
+            periodDaysInput.value = habit.periodDays || '';
+            periodLengthInput.value = habit.periodLength || '';
+
+            checklistData = habit.checklist ? [...habit.checklist] : [];
+            renderChecklist();
+
+            reminderToggleInput.checked = habit.reminder || false;
+            reminderTimeInput.value = habit.reminderTime || '09:00';
+
+            habitModal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            habitModal.classList.add('hidden');
+        }
+
+        function saveHabit() {
+            const name = habitNameInput.value.trim();
+            if (!name) return alert('Enter a habit name.');
+
+            const freq = document.querySelector('input[name="freq"]:checked').value;
+            const dayCbs = document.querySelectorAll('.day-checkboxes input:checked');
+            const specificDays = Array.from(dayCbs).map(cb => cb.value);
+            const monthlyVal = monthlyDaysInput.value.trim();
+            const monthlyDays = monthlyVal ? monthlyVal.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n)) : [];
+            const periodDays = parseInt(periodDaysInput.value) || 0;
+            const periodLength = parseInt(periodLengthInput.value) || 0;
+
+            const habitData = {
+                name: name,
+                description: habitDescription.value.trim(),
+                color: selectedColor,
+                icon: selectedIcon,
+                category: habitCategory.value,
+                frequency: freq,
+                specificDays: specificDays,
+                monthlyDays: monthlyDays,
+                periodDays: periodDays,
+                periodLength: periodLength,
+                checklist: [...checklistData],
+                reminder: reminderToggleInput.checked,
+                reminderTime: reminderTimeInput.value
+            };
+
+            if (editingId) {
+                const habit = habits.find(h => h.id === editingId);
+                if (habit) {
+                    Object.assign(habit, habitData);
+                    saveData();
+                    showToast('✅ Habit updated!');
+                }
+            } else {
+                habitData.id = generateId();
+                habitData.doneDates = [];
+                habitData.streak = 0;
+                habitData.createdAt = new Date().toISOString();
+                habits.push(habitData);
+                saveData();
+                showToast('✅ Habit added!');
+            }
+
+            closeModal();
+            renderAll();
+        }
+
+        // ============================================================
+        // MODAL EVENT LISTENERS
+        // ============================================================
+        modalCancelBtn.addEventListener('click', closeModal);
+        modalCloseBtn.addEventListener('click', closeModal);
+        habitModal.addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+        modalSaveBtn.addEventListener('click', saveHabit);
+        habitNameInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') saveHabit();
+        });
+
+        colorOptions.forEach(b => {
+            b.addEventListener('click', function () {
+                colorOptions.forEach(x => x.classList.remove('active'));
+                this.classList.add('active');
+                selectedColor = this.dataset.color;
+            });
+        });
+
+        iconOptions.forEach(b => {
+            b.addEventListener('click', function () {
+                iconOptions.forEach(x => x.classList.remove('active'));
+                this.classList.add('active');
+                selectedIcon = this.dataset.icon;
+            });
+        });
+
+        freqRadios.forEach(r => {
+            r.addEventListener('change', function () {
+                if (this.checked) toggleFrequency(this.value);
+            });
+        });
+
+        function toggleFrequency(value) {
+            specificDaysContainer.classList.toggle('hidden', value !== 'specific_days');
+            monthlyDaysContainer.classList.toggle('hidden', value !== 'monthly');
+            periodContainer.classList.toggle('hidden', value !== 'period');
+        }
+
+        function renderChecklist() {
+            if (checklistData.length === 0) {
+                checklistItems.innerHTML = '<div style="color:var(--text-secondary);font-size:0.8rem;padding:4px 0;">No subtasks yet</div>';
+                return;
+            }
+            checklistItems.innerHTML = checklistData.map((item, i) => `
+                <div class="checklist-item-added">
+                    <span>${item}</span>
+                    <button class="checklist-remove" data-index="${i}">✕</button>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.checklist-remove').forEach(b => {
+                b.addEventListener('click', function () {
+                    checklistData.splice(parseInt(this.dataset.index), 1);
+                    renderChecklist();
+                });
+            });
+        }
+
+        checklistAddBtn.addEventListener('click', function () {
+            const text = checklistInput.value.trim();
+            if (!text) return;
+            checklistData.push(text);
+            checklistInput.value = '';
+            renderChecklist();
+        });
+
+        checklistInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') checklistAddBtn.click();
+        });
+
+        // ============================================================
+        // FILTER
+        // ============================================================
+        filterBtns.forEach(b => {
+            b.addEventListener('click', function () {
+                filterBtns.forEach(x => x.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderHabits();
+            });
+        });
+
+        // ============================================================
+        // RENDER ALL
+        // ============================================================
+        function renderAll() {
+            renderWeek();
+            renderHabits();
+            updateStats();
+            if (currentPage === 'tasks') {
+                renderTasks();
+            }
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        renderAll();
+        console.log('🚀 Task Tracker Loaded!', habits.length, 'habits');
+    </script>
+</body>
+</html>
