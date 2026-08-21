@@ -898,6 +898,7 @@ header h1 {
 .checklist-item input:focus {
     border-color: var(--primary);
 }
+
 .checklist-add-btn {
     padding: 8px 15px;
     background: var(--primary);
@@ -1095,6 +1096,99 @@ header h1 {
 .bottom-nav .nav-item.add-btn.active {
     color: #fff;
 }
+/* ============================================================
+   APP CREDITS / SOCIAL LINKS
+   ============================================================ */
+
+.app-credits {
+    width: 100%;
+    max-width: 480px;
+    margin: 24px auto 96px;
+    padding: 18px 14px 8px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.6;
+}
+
+.app-credits .credits-title {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.app-credits .credits-created {
+    margin-top: 2px;
+}
+
+.app-credits .credits-created strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.credits-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 9px;
+}
+
+.social-link {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: transform 0.2s ease, opacity 0.2s ease,
+                background 0.2s ease;
+}
+
+.social-link:hover {
+    transform: translateY(-2px);
+    opacity: 0.85;
+}
+
+.social-link svg {
+    width: 20px;
+    height: 20px;
+}
+
+.github-link svg {
+    fill: currentColor;
+}
+
+.instagram-link svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.instagram-link .instagram-dot {
+    fill: currentColor;
+    stroke: none;
+}
+
+@media (max-width: 600px) {
+    .app-credits {
+        margin: 20px auto 92px;
+        padding: 16px 10px 6px;
+        font-size: 0.68rem;
+    }
+
+    .social-link {
+        width: 36px;
+        height: 36px;
+    }
+
+    .social-link svg {
+        width: 19px;
+        height: 19px;
+    }
+}
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 400px) {
@@ -1135,4 +1229,5 @@ header h1 {
     .bottom-nav .nav-item .nav-icon {
         font-size: 1.3rem;
     }
+   
 }
