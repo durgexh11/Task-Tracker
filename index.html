@@ -406,6 +406,54 @@
             return best;
         }
 
+        // ============================================================
+        // FREQUENCY CHECK — decides if a habit is actually scheduled
+        // (due) on a given date, based on habit.frequency
+        // ============================================================
+        function isHabitDueOnDate(habit, date) {
+            const freq = habit.frequency || 'everyday';
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+
+            if (freq === 'everyday') return true;
+
+            if (freq === 'specific_days') {
+                if (!habit.specificDays || habit.specificDays.length === 0) return true;
+                return habit.specificDays.includes(String(d.getDay()));
+            }
+
+            if (freq === 'monthly') {
+                if (!habit.monthlyDays || habit.monthlyDays.length === 0) return true;
+                return habit.monthlyDays.includes(d.getDate());
+            }
+
+            if (freq === 'period') {
+                const periodLength = habit.periodLength > 0 ? habit.periodLength : 1;
+                const periodDays = habit.periodDays > 0 ? habit.periodDays : 1;
+                const start = habit.createdAt ? new Date(habit.createdAt) : d;
+                start.setHours(0, 0, 0, 0);
+
+                const diffDays = Math.floor((d - start) / (1000 * 60 * 60 * 24));
+                if (diffDays < 0) return false;
+
+                const periodIndex = Math.floor(diffDays / periodLength);
+                const periodStart = new Date(start);
+                periodStart.setDate(periodStart.getDate() + periodIndex * periodLength);
+                const periodEnd = new Date(periodStart);
+                periodEnd.setDate(periodEnd.getDate() + periodLength - 1);
+
+                const doneDates = habit.doneDates || [];
+                let doneInPeriod = 0;
+                doneDates.forEach(dk => {
+                    const dd = new Date(dk + 'T00:00:00');
+                    if (dd >= periodStart && dd <= periodEnd) doneInPeriod++;
+                });
+                return doneInPeriod < periodDays;
+            }
+
+            return true;
+        }
+
         function showToast(msg) {
             toast.textContent = msg;
             toast.classList.remove('hidden');
@@ -457,22 +505,14 @@
         function renderWeek() {
             const dates = getWeekDates(currentWeekOffset);
             const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            const doneCounts = {};
-            habits.forEach(h => {
-                if (h.doneDates) {
-                    h.doneDates.forEach(dk => {
-                        if (!doneCounts[dk]) doneCounts[dk] = 0;
-                        doneCounts[dk]++;
-                    });
-                }
-            });
 
             weekDaysEl.innerHTML = dates.map((date, i) => {
                 const dk = getDateKey(date);
                 const isTodayDate = isToday(date);
                 const isFutureDate = isFuture(date);
-                const total = habits.length;
-                const done = doneCounts[dk] || 0;
+                const dueHabits = habits.filter(h => isHabitDueOnDate(h, date));
+                const total = dueHabits.length;
+                const done = dueHabits.filter(h => h.doneDates && h.doneDates.includes(dk)).length;
                 const allDone = total > 0 && done >= total;
                 const partial = total > 0 && done > 0 && done < total;
 
@@ -526,17 +566,19 @@
         // STATS
         // ============================================================
         function updateStats() {
-            const todayKey = getDateKey(new Date());
-            let total = habits.length;
+            const today = new Date();
+            const todayKey = getDateKey(today);
+            const dueTodayHabits = habits.filter(h => isHabitDueOnDate(h, today));
+            let total = dueTodayHabits.length;
             let due = 0, completed = 0;
-            habits.forEach(h => {
+            dueTodayHabits.forEach(h => {
                 if (h.doneDates && h.doneDates.includes(todayKey)) completed++;
                 else due++;
             });
-            allCountEl.textContent = total;
+            allCountEl.textContent = habits.length;
             dueCountEl.textContent = due;
             completedCountEl.textContent = completed;
-            habitCountLabel.textContent = total + ' habits';
+            habitCountLabel.textContent = habits.length + ' habits';
 
             const score = total > 0 ? (completed / total) * 100 : 0;
             habitScoreEl.textContent = score.toFixed(1) + '%';
@@ -627,7 +669,8 @@
             let filtered = [...habits];
 
             if (currentFilter === 'due') {
-                filtered = filtered.filter(h => !h.doneDates || !h.doneDates.includes(todayKey));
+                const today = new Date();
+                filtered = filtered.filter(h => isHabitDueOnDate(h, today) && (!h.doneDates || !h.doneDates.includes(todayKey)));
             } else if (currentFilter === 'completed') {
                 filtered = filtered.filter(h => h.doneDates && h.doneDates.includes(todayKey));
             }
