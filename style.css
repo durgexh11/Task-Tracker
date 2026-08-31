@@ -765,8 +765,9 @@ header h1 {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(15, 12, 20, 0.55);
-    backdrop-filter: blur(10px);
+    background: rgba(10, 8, 14, 0.62);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -779,16 +780,41 @@ header h1 {
 }
 
 .modal-content {
+    position: relative;
     background: var(--card);
     padding: 24px;
-    border-radius: 20px;
+    border-radius: 22px;
     width: 100%;
     max-width: 420px;
     max-height: 90vh;
     overflow-y: auto;
+    overflow-x: hidden;
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
-    animation: modalIn 0.28s cubic-bezier(.16,1,.3,1);
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    animation: modalIn 0.32s cubic-bezier(.16,1,.3,1);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.modal-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+}
+
+.modal-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22px;
+    right: 22px;
+    height: 3px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-dim));
+    opacity: 0.9;
 }
 
 @keyframes modalIn {
@@ -809,6 +835,7 @@ header h1 {
     font-weight: 700;
     margin-bottom: 16px;
     color: var(--text);
+    letter-spacing: -0.01em;
 }
 
 .modal-content input[type="text"],
@@ -819,9 +846,9 @@ header h1 {
 .modal-content textarea {
     width: 100%;
     max-width: 100%;
-    padding: 12px 14px;
+    padding: 13px 15px;
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: 13px;
     font-size: 0.95rem;
     background: var(--bg);
     color: var(--text);
@@ -831,25 +858,37 @@ header h1 {
     margin-bottom: 12px;
 }
 
+.modal-content input::placeholder,
+.modal-content textarea::placeholder {
+    color: var(--text-light);
+}
+
+.modal-content input:hover,
+.modal-content select:hover,
+.modal-content textarea:hover {
+    border-color: var(--text-light);
+}
+
 .modal-content input:focus,
 .modal-content select:focus,
 .modal-content textarea:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-light);
+    box-shadow: 0 0 0 4px var(--primary-light);
+    background: var(--card);
 }
 
 .modal-actions {
     display: flex;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 18px;
 }
 
 .modal-actions button {
     flex: 1;
     min-width: 0;
-    padding: 13px;
+    padding: 14px;
     border: none;
-    border-radius: var(--radius-sm);
+    border-radius: 13px;
     font-weight: 700;
     font-size: 0.88rem;
     cursor: pointer;
@@ -866,15 +905,24 @@ header h1 {
     background: var(--border);
 }
 
+.modal-actions .cancel-btn:active {
+    transform: scale(0.97);
+}
+
 .modal-actions .save-btn {
-    background: var(--primary);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dim));
     color: #fff;
-    box-shadow: 0 6px 18px rgba(232, 84, 47, 0.35);
+    box-shadow: 0 8px 22px rgba(232, 84, 47, 0.4);
 }
 
 .modal-actions .save-btn:hover {
-    background: var(--primary-dim);
-    transform: translateY(-1px);
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(232, 84, 47, 0.48);
+}
+
+.modal-actions .save-btn:active {
+    transform: translateY(0) scale(0.98);
 }
 
 /* ===== EDIT MODAL ===== */
@@ -887,7 +935,7 @@ header h1 {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .edit-modal-header h3 {
@@ -895,19 +943,25 @@ header h1 {
 }
 
 .close-btn {
-    background: none;
-    border: none;
-    font-size: 1.25rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 1.05rem;
     color: var(--text-secondary);
     cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
     transition: var(--transition);
 }
 
 .close-btn:hover {
-    background: var(--border);
-    color: var(--text);
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+    transform: rotate(90deg);
 }
 
 .edit-habit-name {
@@ -924,109 +978,163 @@ header h1 {
 .edit-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 14px;
+    margin-bottom: 14px;
 }
 
 .edit-group {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 }
 
 .edit-group label {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 0.72rem;
     font-weight: 700;
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 7px;
+    letter-spacing: 0.06em;
+    margin-bottom: 9px;
 }
+
+.edit-group label::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+}
+
+/* -- Color picker -- */
 
 .color-picker {
     display: flex;
-    gap: 7px;
+    gap: 10px;
     flex-wrap: wrap;
+    padding: 4px 2px;
 }
 
 .color-option {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    border: 2px solid transparent;
+    border: 2px solid var(--card);
     cursor: pointer;
     transition: var(--transition);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    position: relative;
 }
 
 .color-option.active {
-    border-color: var(--text);
-    transform: scale(1.15);
-    box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--text);
+    transform: scale(1.2);
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.color-option.active::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .color-option:hover {
-    transform: scale(1.15);
+    transform: scale(1.22);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
 }
 
+/* -- Icon picker -- */
+
 .icon-picker {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
 }
 
 .icon-option {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1.5px solid transparent;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
     background: var(--bg);
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 1.05rem;
     transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .icon-option.active {
     border-color: var(--primary);
     background: var(--primary-light);
+    box-shadow: 0 0 0 3px var(--primary-light), 0 4px 10px rgba(232, 84, 47, 0.25);
+    transform: scale(1.08);
 }
 
 .icon-option:hover {
     background: var(--border);
+    transform: translateY(-1px);
 }
+
+/* -- Frequency options -- */
 
 .frequency-options {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 9px;
 }
 
 .freq-option {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 9px 12px;
+    gap: 8px;
+    padding: 11px 13px;
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: 13px;
     cursor: pointer;
     font-size: 0.82rem;
     font-weight: 500;
     transition: var(--transition);
+    background: var(--bg);
 }
 
 .freq-option:hover {
     border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.freq-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 4px 12px rgba(232, 84, 47, 0.18);
+    font-weight: 700;
+    color: var(--primary-dim);
 }
 
 .freq-option input[type="radio"] {
     accent-color: var(--primary);
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
 }
+
+/* -- Specific days / monthly days / period sub-panels -- */
 
 .specific-days,
 .monthly-days,
 .period-days {
-    margin-top: 8px;
-    padding: 12px;
+    margin-top: 10px;
+    padding: 14px;
     background: var(--bg);
-    border-radius: var(--radius-sm);
+    border-radius: 14px;
     border: 1px solid var(--border);
 }
 
@@ -1039,77 +1147,132 @@ header h1 {
 .day-checkboxes {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    gap: 8px;
 }
 
 .day-checkboxes label {
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.8rem;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
     cursor: pointer;
+    padding: 9px 4px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.day-checkboxes label:has(input:checked) {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dim));
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(232, 84, 47, 0.35);
+    transform: translateY(-1px);
+}
+
+.day-checkboxes label:hover {
+    border-color: var(--primary);
 }
 
 .day-checkboxes input[type="checkbox"] {
-    accent-color: var(--primary);
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
 }
+
+#periodContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+#periodContainer input {
+    margin-bottom: 0 !important;
+}
+
+#monthlyDaysInput {
+    margin-bottom: 0 !important;
+}
+
+/* -- Checklist -- */
 
 .checklist-container {
     background: var(--bg);
-    border-radius: var(--radius-sm);
-    padding: 10px;
+    border-radius: 14px;
+    padding: 12px;
     border: 1px solid var(--border);
 }
 
 .checklist-item {
     display: flex;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
 .checklist-item input {
     flex: 1;
     min-width: 0;
-    padding: 9px 12px;
+    padding: 10px 13px;
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: 11px;
     font-size: 0.85rem;
     background: var(--card);
     color: var(--text);
     outline: none;
     margin-bottom: 0;
+    transition: var(--transition);
 }
 
 .checklist-item input:focus {
     border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .checklist-add-btn {
-    padding: 8px 15px;
-    background: var(--primary);
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dim));
     color: #fff;
     border: none;
-    border-radius: var(--radius-sm);
+    border-radius: 11px;
     cursor: pointer;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: 700;
     transition: var(--transition);
+    box-shadow: 0 4px 10px rgba(232, 84, 47, 0.3);
 }
 
 .checklist-add-btn:hover {
-    background: var(--primary-dim);
+    filter: brightness(1.08);
+    transform: translateY(-1px) scale(1.04);
+}
+
+.checklist-add-btn:active {
+    transform: scale(0.94);
 }
 
 .checklist-item-added {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 10px;
+    padding: 9px 12px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    margin-bottom: 4px;
+    border-radius: 11px;
+    margin-bottom: 6px;
     font-size: 0.85rem;
+    transition: var(--transition);
+}
+
+.checklist-item-added:hover {
+    border-color: var(--text-light);
 }
 
 .checklist-item-added .checklist-remove {
@@ -1118,46 +1281,91 @@ header h1 {
     color: var(--danger);
     cursor: pointer;
     font-size: 0.9rem;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    transition: var(--transition);
 }
 
 .checklist-item-added .checklist-remove:hover {
-    opacity: 0.7;
+    background: var(--danger);
+    color: #fff;
 }
+
+/* -- Reminder -- */
 
 .reminder-container {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 14px;
+    border: 1px solid var(--border);
 }
 
 .reminder-container input[type="time"] {
-    padding: 8px 12px;
+    padding: 9px 13px;
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
+    border-radius: 11px;
+    background: var(--card);
     color: var(--text);
     font-size: 0.9rem;
     outline: none;
     width: auto;
     margin-bottom: 0;
+    transition: var(--transition);
 }
 
 .reminder-container input[type="time"]:focus {
     border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .reminder-toggle {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 9px;
     font-size: 0.85rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
+    color: var(--text);
 }
 
 .reminder-toggle input[type="checkbox"] {
-    accent-color: var(--primary);
+    appearance: none;
+    -webkit-appearance: none;
+    width: 40px;
+    height: 23px;
+    border-radius: 999px;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    flex-shrink: 0;
+    transition: background 0.25s ease;
+}
+
+.reminder-toggle input[type="checkbox"]::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+}
+
+.reminder-toggle input[type="checkbox"]:checked {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dim));
+}
+
+.reminder-toggle input[type="checkbox"]:checked::before {
+    transform: translateX(17px);
 }
 
 /* ===== EMPTY STATE ===== */
@@ -1716,6 +1924,10 @@ textarea {
 
     .day-checkboxes {
         grid-template-columns: repeat(3, 1fr);
+    }
+
+    .icon-picker {
+        grid-template-columns: repeat(6, 1fr);
     }
 
     .task-card .task-details {
